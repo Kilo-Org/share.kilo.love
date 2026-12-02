@@ -52,7 +52,7 @@ const DISCUSSION_BY_NUMBER_QUERY = `
   }
 `;
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   try {
     const { number } = params;
     

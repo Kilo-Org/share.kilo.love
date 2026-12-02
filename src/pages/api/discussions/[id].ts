@@ -53,7 +53,7 @@ const DISCUSSION_BY_ID_QUERY = `
   }
 `;
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   try {
     const { id } = params;
     
