@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import type { GitHubDiscussion } from '../../../../types/github';
+import { readSecret } from '../../../../lib/sts-secret.mjs';
 
 const GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql';
 const REPO_OWNER = 'Kilo-Org';
@@ -80,19 +81,10 @@ export const GET: APIRoute = async ({ params }) => {
       );
     }
 
-    // Check for GitHub token in environment variables
-    const githubToken = import.meta.env.GITHUB_TOKEN;
-    if (!githubToken) {
-      return new Response(
-        JSON.stringify({
-          error: 'GitHub token not configured. Please set GITHUB_TOKEN environment variable.'
-        }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
-    }
+    const githubToken = await readSecret(
+      request.headers.get('x-vercel-oidc-token'),
+      () => import.meta.env.DEV ? import.meta.env.GITHUB_TOKEN : process.env.GITHUB_TOKEN,
+    );
 
     // Fetch the specific discussion by number
     const discussionResponse = await fetch(GITHUB_GRAPHQL_URL, {

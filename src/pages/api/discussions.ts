@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import type { GitHubDiscussion } from '../../types/github';
+import { readSecret } from '../../lib/sts-secret.mjs';
 
 interface GitHubResponse {
   data: {
@@ -94,19 +95,10 @@ export const GET: APIRoute = async ({ request }) => {
     const limit = parseInt(url.searchParams.get('limit') || '10');
     const after = url.searchParams.get('after') || null;
 
-    // Check for GitHub token in environment variables
-    const githubToken = import.meta.env.GITHUB_TOKEN;
-    if (!githubToken) {
-      return new Response(
-        JSON.stringify({
-          error: 'GitHub token not configured. Please set GITHUB_TOKEN environment variable.'
-        }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
-    }
+    const githubToken = await readSecret(
+      request.headers.get('x-vercel-oidc-token'),
+      () => import.meta.env.DEV ? import.meta.env.GITHUB_TOKEN : process.env.GITHUB_TOKEN,
+    );
 
     // First, get the category ID for "built-with-kilo"
     const categoryResponse = await fetch(GITHUB_GRAPHQL_URL, {
